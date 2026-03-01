@@ -1,0 +1,22 @@
+/**
+ * Validation middleware wrapper for express-validator.
+ * Collects all validation errors and returns them as a structured 400 response.
+ */
+const { validationResult } = require("express-validator");
+
+const validate = (req, res, next) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({
+      success: false,
+      message: "Validation failed",
+      errors: errors.array().map((e) => ({
+        field: e.path,
+        message: e.msg,
+      })),
+    });
+  }
+  next();
+};
+
+module.exports = validate;
